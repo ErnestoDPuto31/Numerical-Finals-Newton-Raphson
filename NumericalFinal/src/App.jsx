@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { solveNewtonRaphson } from './utils/newtonRaphson';
 import Header from './components/Header';
 import SolverForm from './components/SolverForm';
@@ -8,6 +8,19 @@ import IterationTable from './components/IterationTable';
 import Footer from './components/Footer';
 
 export default function App() {
+  const [darkMode, setDarkMode] = useState(() => localStorage.getItem('nr-theme') === 'dark');
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (darkMode) {
+      root.classList.add('dark');
+      localStorage.setItem('nr-theme', 'dark');
+    } else {
+      root.classList.remove('dark');
+      localStorage.setItem('nr-theme', 'light');
+    }
+  }, [darkMode]);
+
   const [equation, setEquation] = useState('x^3 - 2*x - 5');
   const [useCustomDf, setUseCustomDf] = useState(false);
   const [customDerivative, setCustomDerivative] = useState('');
@@ -77,8 +90,8 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
-      <Header />
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col transition-colors">
+      <Header darkMode={darkMode} setDarkMode={setDarkMode} />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -107,8 +120,8 @@ export default function App() {
 
           <section className="lg:col-span-7 xl:col-span-8 space-y-6">
             {!result && !error && (
-              <div className="bg-white rounded-2xl border border-dashed border-slate-300 p-12 text-center text-slate-500">
-                <p className="font-medium text-slate-700">Ready to compute</p>
+              <div className="bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-12 text-center text-slate-500 dark:text-slate-400">
+                <p className="font-medium text-slate-700 dark:text-slate-200">Ready to compute</p>
                 <p className="text-sm mt-1">
                   Enter your function <span className="font-mono">f(x)</span>, initial guess{' '}
                   <span className="font-mono">x₀</span>, and tolerance <span className="font-mono">εₐ</span> on the
@@ -119,31 +132,36 @@ export default function App() {
 
             {result && (
               <>
-                {/* Top Summary Cards */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 animate-fade-up">
-                  <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4">
-                    <span className="text-xs font-medium text-slate-500">Approximated Root (x)</span>
-                    <div className="text-xl font-bold font-mono text-emerald-600 mt-1 truncate">
+                  <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-4">
+                    <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                      Approximated Root (x)
+                    </span>
+                    <div className="text-xl font-bold font-mono text-emerald-600 dark:text-emerald-400 mt-1 truncate">
                       {result.root.toFixed(precision)}
                     </div>
                   </div>
 
-                  <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4">
-                    <span className="text-xs font-medium text-slate-500">Iterations Executed</span>
-                    <div className="text-2xl font-bold text-slate-900 mt-1">
+                  <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-4">
+                    <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                      Iterations Executed
+                    </span>
+                    <div className="text-2xl font-bold text-slate-900 dark:text-white mt-1">
                       {result.iterations.length}{' '}
                       <span className="text-xs font-normal text-slate-400">/ {maxIterations}</span>
                     </div>
                   </div>
 
-                  <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4">
-                    <span className="text-xs font-medium text-slate-500">Solver Status</span>
+                  <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-4">
+                    <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                      Solver Status
+                    </span>
                     <div className="mt-1.5">
                       <span
                         className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold ${
                           result.converged
-                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                            : 'bg-amber-50 text-amber-700 border border-amber-200'
+                            ? 'bg-emerald-50 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800'
+                            : 'bg-amber-50 dark:bg-amber-950/80 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800'
                         }`}
                       >
                         <span
@@ -160,19 +178,17 @@ export default function App() {
                   </div>
                 </div>
 
-                {/* Derivatives & Initial Guess Convergence Test */}
                 <ConvergenceCard result={result} precision={precision} />
 
-                {/* Interactive Function & Root Graph */}
                 <FunctionGraph
                   evaluateAt={result.evaluateAt}
                   root={result.root}
                   initialGuess={Number(initialGuess)}
                   iterations={result.iterations}
                   precision={precision}
+                  darkMode={darkMode}
                 />
 
-                {/* Summary Table + Step-by-Step Arithmetic Solution */}
                 <IterationTable
                   iterations={result.iterations}
                   converged={result.converged}

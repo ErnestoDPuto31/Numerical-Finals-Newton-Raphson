@@ -1,4 +1,4 @@
-export default function FunctionGraph({ evaluateAt, root, initialGuess, iterations, precision }) {
+export default function FunctionGraph({ evaluateAt, root, initialGuess, iterations, precision, darkMode }) {
   const width = 760;
   const height = 340;
   const padLeft = 64;
@@ -95,23 +95,31 @@ export default function FunctionGraph({ evaluateAt, root, initialGuess, iteratio
   const gridSteps = 5;
   const xTicks = Array.from({ length: gridSteps + 1 }, (_, i) => xMin + (i / gridSteps) * (xMax - xMin));
   const yTicks = Array.from({ length: gridSteps + 1 }, (_, i) => yMin + (i / gridSteps) * (yMax - yMin));
+
   const badgeLabel = `x ≈ ${validRoot.toFixed(precision)}`;
   const badgeWidth = Math.max(120, badgeLabel.length * 7.2 + 24);
   const badgeHalf = badgeWidth / 2;
 
+  const gridStroke = darkMode ? '#1e293b' : '#e2e8f0';
+  const axisStroke = darkMode ? '#475569' : '#64748b';
+  const tickFill = darkMode ? '#94a3b8' : '#64748b';
+  const curveStroke = darkMode ? '#10b981' : '#059669';
+
   return (
-    <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6 animate-fade-up">
+    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-6 animate-fade-up">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
         <div>
-          <h3 className="text-base font-bold text-slate-900">Function Curve &amp; Root Intersection</h3>
-          <p className="text-xs text-slate-500">
-            Exact intersection of <span className="font-mono text-emerald-600">f(x)</span> with the x-axis at{' '}
-            <span className="font-mono text-rose-600">x = {validRoot.toFixed(precision)}</span>
+          <h3 className="text-base font-bold text-slate-900 dark:text-white">
+            Function Curve &amp; Root Intersection
+          </h3>
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            Exact intersection of <span className="font-mono text-emerald-600 dark:text-emerald-400">f(x)</span> with the x-axis at{' '}
+            <span className="font-mono text-rose-600 dark:text-rose-400">x = {validRoot.toFixed(precision)}</span>
           </p>
         </div>
-        <div className="flex items-center gap-4 text-xs font-medium text-slate-600">
+        <div className="flex items-center gap-4 text-xs font-medium text-slate-600 dark:text-slate-300">
           <span className="flex items-center gap-1.5">
-            <span className="w-3 h-0.5 bg-emerald-600 inline-block rounded"></span> f(x)
+            <span className="w-3 h-0.5 bg-emerald-600 dark:bg-emerald-400 inline-block rounded"></span> f(x)
           </span>
           <span className="flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span> Start (x₀)
@@ -124,7 +132,7 @@ export default function FunctionGraph({ evaluateAt, root, initialGuess, iteratio
 
       <svg
         viewBox={`0 0 ${width} ${height}`}
-        className="w-full h-auto rounded-xl bg-slate-50/80 border border-slate-200/70"
+        className="w-full h-auto rounded-xl bg-slate-50/80 dark:bg-slate-950/90 border border-slate-200/70 dark:border-slate-800"
       >
         <defs>
           <clipPath id="plot-area-clip">
@@ -132,13 +140,12 @@ export default function FunctionGraph({ evaluateAt, root, initialGuess, iteratio
           </clipPath>
         </defs>
 
-        {/* Gridlines & Axis Ticks */}
         {xTicks.map((tick, idx) => {
           const gx = toSvgX(tick);
           return (
             <g key={`x-${idx}`}>
-              <line x1={gx} y1={padTop} x2={gx} y2={height - padBottom} stroke="#e2e8f0" strokeWidth="1" />
-              <text x={gx} y={height - padBottom + 18} textAnchor="middle" fontSize="10" fill="#64748b">
+              <line x1={gx} y1={padTop} x2={gx} y2={height - padBottom} stroke={gridStroke} strokeWidth="1" />
+              <text x={gx} y={height - padBottom + 18} textAnchor="middle" fontSize="10" fill={tickFill}>
                 {tick.toFixed(2)}
               </text>
             </g>
@@ -149,41 +156,23 @@ export default function FunctionGraph({ evaluateAt, root, initialGuess, iteratio
           const gy = toSvgY(tick);
           return (
             <g key={`y-${idx}`}>
-              <line x1={padLeft} y1={gy} x2={width - padRight} y2={gy} stroke="#e2e8f0" strokeWidth="1" />
-              <text x={padLeft - 8} y={gy + 3} textAnchor="end" fontSize="10" fill="#64748b">
+              <line x1={padLeft} y1={gy} x2={width - padRight} y2={gy} stroke={gridStroke} strokeWidth="1" />
+              <text x={padLeft - 8} y={gy + 3} textAnchor="end" fontSize="10" fill={tickFill}>
                 {Math.abs(tick) >= 100 ? tick.toExponential(1) : tick.toFixed(2)}
               </text>
             </g>
           );
         })}
 
-        {/* Clipped Plot Contents */}
         <g clipPath="url(#plot-area-clip)">
-          {/* X-Axis (y = 0) */}
           {yMin <= 0 && yMax >= 0 && (
-            <line
-              x1={padLeft}
-              y1={zeroY}
-              x2={width - padRight}
-              y2={zeroY}
-              stroke="#64748b"
-              strokeWidth="1.5"
-            />
+            <line x1={padLeft} y1={zeroY} x2={width - padRight} y2={zeroY} stroke={axisStroke} strokeWidth="1.5" />
           )}
 
-          {/* Y-Axis (x = 0) */}
           {xMin <= 0 && xMax >= 0 && (
-            <line
-              x1={zeroX}
-              y1={padTop}
-              x2={zeroX}
-              y2={height - padBottom}
-              stroke="#64748b"
-              strokeWidth="1.5"
-            />
+            <line x1={zeroX} y1={padTop} x2={zeroX} y2={height - padBottom} stroke={axisStroke} strokeWidth="1.5" />
           )}
 
-          {/* First Tangent Line Preview (from (x0, f(x0)) to (x1, 0)) */}
           {iterations.length > 0 && guessSvgY !== null && (
             <line
               x1={guessSvgX}
@@ -197,31 +186,27 @@ export default function FunctionGraph({ evaluateAt, root, initialGuess, iteratio
             />
           )}
 
-          {/* Function Curve f(x) */}
           <path
             d={pathData}
             fill="none"
-            stroke="#059669"
+            stroke={curveStroke}
             strokeWidth="2.75"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
 
-          {/* Initial Guess Point on Curve */}
           {guessSvgY !== null && validGuess >= xMin && validGuess <= xMax && (
-            <circle cx={guessSvgX} cy={guessSvgY} r="4.5" fill="#f59e0b" stroke="#ffffff" strokeWidth="1.5" />
+            <circle cx={guessSvgX} cy={guessSvgY} r="4.5" fill="#f59e0b" stroke={darkMode ? '#0f172a' : '#ffffff'} strokeWidth="1.5" />
           )}
 
-          {/* Root Intersection Marker */}
           {Number.isFinite(validRoot) && validRoot >= xMin && validRoot <= xMax && (
             <g>
-              <circle cx={rootSvgX} cy={rootSvgY} r="8" fill="#e11d48" opacity="0.22" />
-              <circle cx={rootSvgX} cy={rootSvgY} r="5" fill="#e11d48" stroke="#ffffff" strokeWidth="2" />
+              <circle cx={rootSvgX} cy={rootSvgY} r="8" fill="#e11d48" opacity="0.25" />
+              <circle cx={rootSvgX} cy={rootSvgY} r="5" fill="#e11d48" stroke={darkMode ? '#0f172a' : '#ffffff'} strokeWidth="2" />
             </g>
           )}
         </g>
 
-        {/* Root Coordinate Callout Badge */}
         {Number.isFinite(validRoot) && validRoot >= xMin && validRoot <= xMax && (
           <g>
             <rect
@@ -230,7 +215,7 @@ export default function FunctionGraph({ evaluateAt, root, initialGuess, iteratio
               width={badgeWidth}
               height="20"
               rx="6"
-              fill="#064e3b"
+              fill="#065f46"
             />
             <text
               x={Math.min(Math.max(rootSvgX, padLeft + badgeHalf), width - padRight - badgeHalf)}
