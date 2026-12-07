@@ -94,7 +94,7 @@ export default function SolverForm({
         onSubmit={onSolve}
         className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-6 space-y-5"
       >
-        {/* 1. Function f(x) */}
+        {/* Function f(x) */}
         <div>
           <label htmlFor="equation" className="block text-sm font-semibold text-slate-800 dark:text-slate-100 mb-1.5">
             1. Function <span className="font-mono text-emerald-600 dark:text-emerald-400">f(x) = 0</span>
@@ -125,7 +125,7 @@ export default function SolverForm({
           </div>
         </div>
 
-        {/* 2. Optional Custom Derivative */}
+        {/* Optional Custom Derivative */}
         <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
           <label className="flex items-center justify-between cursor-pointer select-none">
             <span className="text-xs font-medium text-slate-600 dark:text-slate-400">
@@ -154,7 +154,7 @@ export default function SolverForm({
           )}
         </div>
 
-        {/* 3. Initial Guess x0 */}
+        {/* Initial Guess x0 */}
         <div>
           <label htmlFor="initialGuess" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
             2. Initial Guess (<span className="font-mono text-emerald-700 dark:text-emerald-400">x₀</span>)
@@ -170,7 +170,7 @@ export default function SolverForm({
           />
         </div>
 
-        {/* 4. Terminating Condition Ea */}
+        {/* Terminating Condition Ea */}
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
             <label htmlFor="tolerance" className="text-xs font-semibold text-slate-700 dark:text-slate-300">
@@ -198,7 +198,7 @@ export default function SolverForm({
           />
         </div>
 
-        {/* 5. Max Iterations */}
+        {/* Maximum Iterations */}
         <div>
           <label htmlFor="maxIterations" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
             4. Maximum Iterations
@@ -215,7 +215,7 @@ export default function SolverForm({
           />
         </div>
 
-        {/* 6. Decimal Precision Level (2, 4, 6, 8, 10) */}
+        {/* Decimal Precision Level (2, 4, 6, 8, 10) */}
         <div className="flex items-center justify-between pt-1">
           <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">5. Decimal Places</span>
           <div className="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1 border border-slate-200/80 dark:border-slate-700">

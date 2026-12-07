@@ -5,7 +5,7 @@ export default function IterationTable({ iterations, converged, precision }) {
 
   return (
     <div className="space-y-6 animate-fade-up">
-      {/* 1. Summary Table */}
+      {/* Summary Table */}
       <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
         <div className="px-6 py-4 border-b border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -63,7 +63,7 @@ export default function IterationTable({ iterations, converged, precision }) {
         </div>
       </div>
 
-      {/* 2. Step-by-Step Mathematical Solution per Iteration */}
+      {/* Step-by-Step Mathematical Solution per Iteration */}
       <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-6">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div>
