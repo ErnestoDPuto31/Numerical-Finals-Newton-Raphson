@@ -21,24 +21,16 @@ export default function App() {
     }
   }, [darkMode]);
 
-  const [equation, setEquation] = useState('x^3 - 2*x - 5');
+  const [equation, setEquation] = useState('');
   const [useCustomDf, setUseCustomDf] = useState(false);
   const [customDerivative, setCustomDerivative] = useState('');
-  const [initialGuess, setInitialGuess] = useState('2');
-  const [tolerance, setTolerance] = useState('0.000001');
+  const [initialGuess, setInitialGuess] = useState('');
+  const [tolerance, setTolerance] = useState('');
   const [stoppingType, setStoppingType] = useState('relative_error');
-  const [maxIterations, setMaxIterations] = useState('25');
+  const [maxIterations, setMaxIterations] = useState('');
   const [precision, setPrecision] = useState(6);
 
-  const [result, setResult] = useState(() =>
-    solveNewtonRaphson({
-      equation: 'x^3 - 2*x - 5',
-      initialGuess: '2',
-      tolerance: '0.000001',
-      stoppingType: 'relative_error',
-      maxIterations: '25',
-    })
-  );
+  const [result, setResult] = useState(null);
   const [error, setError] = useState('');
 
   const handleSelectSample = (sample) => {
@@ -62,10 +54,10 @@ export default function App() {
     setEquation('');
     setCustomDerivative('');
     setUseCustomDf(false);
-    setInitialGuess('1');
-    setTolerance('0.000001');
+    setInitialGuess('');
+    setTolerance('');
     setStoppingType('relative_error');
-    setMaxIterations('25');
+    setMaxIterations('');
     setResult(null);
     setError('');
   };
@@ -120,18 +112,24 @@ export default function App() {
 
           <section className="lg:col-span-7 xl:col-span-8 space-y-6">
             {!result && !error && (
-              <div className="bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-12 text-center text-slate-500 dark:text-slate-400">
-                <p className="font-medium text-slate-700 dark:text-slate-200">Ready to compute</p>
-                <p className="text-sm mt-1">
-                  Enter your function <span className="font-mono">f(x)</span>, initial guess{' '}
-                  <span className="font-mono">x₀</span>, and tolerance <span className="font-mono">εₐ</span> on the
-                  left to generate iterations.
+              <div className="bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-16 text-center text-slate-500 dark:text-slate-400">
+                <div className="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-950/80 text-emerald-600 dark:text-emerald-400 font-mono font-bold text-xl flex items-center justify-center mx-auto mb-3 border border-emerald-200/70 dark:border-emerald-800/70">
+                  f(x)
+                </div>
+                <p className="font-semibold text-base text-slate-800 dark:text-slate-200">
+                  No Calculation Yet
+                </p>
+                <p className="text-sm mt-1.5 max-w-md mx-auto">
+                  Enter your function <span className="font-mono text-emerald-600 dark:text-emerald-400">f(x)</span>, initial guess{' '}
+                  <span className="font-mono text-emerald-600 dark:text-emerald-400">x₀</span>, terminating condition{' '}
+                  <span className="font-mono text-emerald-600 dark:text-emerald-400">εₐ</span>, and max iterations on the left—or select a preset to begin.
                 </p>
               </div>
             )}
 
             {result && (
               <>
+                {/* Top Summary Cards */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 animate-fade-up">
                   <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-4">
                     <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
@@ -177,9 +175,13 @@ export default function App() {
                     </p>
                   </div>
                 </div>
-
                 <ConvergenceCard result={result} precision={precision} />
 
+                <IterationTable
+                  iterations={result.iterations}
+                  converged={result.converged}
+                  precision={precision}
+                />
                 <FunctionGraph
                   evaluateAt={result.evaluateAt}
                   root={result.root}
@@ -187,12 +189,6 @@ export default function App() {
                   iterations={result.iterations}
                   precision={precision}
                   darkMode={darkMode}
-                />
-
-                <IterationTable
-                  iterations={result.iterations}
-                  converged={result.converged}
-                  precision={precision}
                 />
               </>
             )}

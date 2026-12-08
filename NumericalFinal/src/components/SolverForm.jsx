@@ -1,14 +1,48 @@
 import { useRef } from 'react';
 import { SAMPLE_PROBLEMS } from '../utils/newtonRaphson';
 
-const MATH_TOKENS = [
-  { label: 'x²', insert: 'x^2' },
-  { label: 'x³', insert: 'x^3' },
-  { label: 'sin(x)', insert: 'sin(x)' },
-  { label: 'cos(x)', insert: 'cos(x)' },
-  { label: 'e⁻ˣ', insert: 'e^(-x)' },
-  { label: 'ln(x)', insert: 'log(x)' },
-  { label: '√x', insert: 'sqrt(x)' },
+const MATH_TOKEN_GROUPS = [
+  {
+    category: 'Powers & Roots',
+    tokens: [
+      { label: 'x²', insert: 'x^2' },
+      { label: 'x³', insert: 'x^3' },
+      { label: 'xⁿ', insert: 'x^' },
+      { label: '√x', insert: 'sqrt(x)' },
+      { label: '∛x', insert: 'cbrt(x)' },
+      { label: '|x|', insert: 'abs(x)' },
+    ],
+  },
+  {
+    category: 'Trig & Inverse Trig',
+    tokens: [
+      { label: 'sin(x)', insert: 'sin(x)' },
+      { label: 'cos(x)', insert: 'cos(x)' },
+      { label: 'tan(x)', insert: 'tan(x)' },
+      { label: 'sin⁻¹(x)', insert: 'asin(x)' },
+      { label: 'cos⁻¹(x)', insert: 'acos(x)' },
+      { label: 'tan⁻¹(x)', insert: 'atan(x)' },
+    ],
+  },
+  {
+    category: 'Hyperbolic',
+    tokens: [
+      { label: 'sinh(x)', insert: 'sinh(x)' },
+      { label: 'cosh(x)', insert: 'cosh(x)' },
+      { label: 'tanh(x)', insert: 'tanh(x)' },
+    ],
+  },
+  {
+    category: 'Logarithms & Exp',
+    tokens: [
+      { label: 'ln(x)', insert: 'log(x)' },
+      { label: 'log₁₀(x)', insert: 'log10(x)' },
+      { label: 'log_b(x)', insert: 'log(x, 2)' },
+      { label: 'eˣ', insert: 'exp(x)' },
+      { label: 'e⁻ˣ', insert: 'e^(-x)' },
+      { label: 'π', insert: 'pi' },
+    ],
+  },
 ];
 
 const PRECISION_OPTIONS = [2, 4, 6, 8, 10];
@@ -78,7 +112,7 @@ export default function SolverForm({
               tabIndex={-1}
               onClick={() => onSelectSample(sample)}
               className={`px-2.5 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer border ${
-                equation === sample.equation
+                equation !== '' && equation === sample.equation
                   ? 'bg-emerald-50 dark:bg-emerald-950/80 border-emerald-300 dark:border-emerald-700 text-emerald-800 dark:text-emerald-300 font-semibold'
                   : 'bg-slate-50 dark:bg-slate-800/80 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-emerald-50/50 dark:hover:bg-slate-800'
               }`}
@@ -94,7 +128,7 @@ export default function SolverForm({
         onSubmit={onSolve}
         className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-6 space-y-5"
       >
-        {/* Function f(x) */}
+        {/* 1. Function f(x) */}
         <div>
           <label htmlFor="equation" className="block text-sm font-semibold text-slate-800 dark:text-slate-100 mb-1.5">
             1. Function <span className="font-mono text-emerald-600 dark:text-emerald-400">f(x) = 0</span>
@@ -110,22 +144,37 @@ export default function SolverForm({
             className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 rounded-xl font-mono text-sm text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition"
           />
 
-          <div className="flex flex-wrap gap-1.5 mt-2">
-            {MATH_TOKENS.map((tok) => (
-              <button
-                key={tok.label}
-                type="button"
-                tabIndex={-1}
-                onClick={() => insertToken(tok.insert)}
-                className="px-2 py-1 text-xs font-mono bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/70 hover:text-emerald-700 dark:hover:text-emerald-300 text-slate-600 dark:text-slate-300 rounded-md border border-slate-200/80 dark:border-slate-700 transition cursor-pointer"
-              >
-                {tok.label}
-              </button>
+          {/* Categorized Math Function Keypad */}
+          <div className="mt-3 space-y-2">
+            {MATH_TOKEN_GROUPS.map((group) => (
+              <div key={group.category}>
+                <span className="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">
+                  {group.category}
+                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {group.tokens.map((tok) => (
+                    <button
+                      key={tok.label}
+                      type="button"
+                      tabIndex={-1}
+                      onClick={() => insertToken(tok.insert)}
+                      title={`Insert ${tok.insert}`}
+                      className="px-2 py-1 text-xs font-mono bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/70 hover:text-emerald-700 dark:hover:text-emerald-300 text-slate-600 dark:text-slate-300 rounded-md border border-slate-200/80 dark:border-slate-700 transition cursor-pointer"
+                    >
+                      {tok.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
             ))}
+            <p className="text-[11px] text-slate-400 pt-0.5">
+              Tip: <code className="font-mono text-emerald-600 dark:text-emerald-400">log(x)</code> is natural log (ln);{' '}
+              <code className="font-mono text-emerald-600 dark:text-emerald-400">log(x, b)</code> sets custom base <code className="font-mono">b</code>.
+            </p>
           </div>
         </div>
 
-        {/* Optional Custom Derivative */}
+        {/* 2. Optional Custom Derivative */}
         <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
           <label className="flex items-center justify-between cursor-pointer select-none">
             <span className="text-xs font-medium text-slate-600 dark:text-slate-400">
@@ -154,7 +203,7 @@ export default function SolverForm({
           )}
         </div>
 
-        {/* Initial Guess x0 */}
+        {/* 3. Initial Guess x0 */}
         <div>
           <label htmlFor="initialGuess" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
             2. Initial Guess (<span className="font-mono text-emerald-700 dark:text-emerald-400">x₀</span>)
@@ -166,11 +215,12 @@ export default function SolverForm({
             step="any"
             value={initialGuess}
             onChange={(e) => setInitialGuess(e.target.value)}
+            placeholder="e.g., 2"
             className="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 rounded-xl font-mono text-sm text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition"
           />
         </div>
 
-        {/* Terminating Condition Ea */}
+        {/* 4. Terminating Condition Ea */}
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
             <label htmlFor="tolerance" className="text-xs font-semibold text-slate-700 dark:text-slate-300">
@@ -194,11 +244,12 @@ export default function SolverForm({
             step="any"
             value={tolerance}
             onChange={(e) => setTolerance(e.target.value)}
+            placeholder="e.g., 0.000001"
             className="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 rounded-xl font-mono text-sm text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition"
           />
         </div>
 
-        {/* Maximum Iterations */}
+        {/* 5. Max Iterations */}
         <div>
           <label htmlFor="maxIterations" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
             4. Maximum Iterations
@@ -211,11 +262,12 @@ export default function SolverForm({
             max="500"
             value={maxIterations}
             onChange={(e) => setMaxIterations(e.target.value)}
+            placeholder="e.g., 25"
             className="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 rounded-xl font-mono text-sm text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition"
           />
         </div>
 
-        {/* Decimal Precision Level (2, 4, 6, 8, 10) */}
+        {/* 6. Decimal Precision Level (2, 4, 6, 8, 10) */}
         <div className="flex items-center justify-between pt-1">
           <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">5. Decimal Places</span>
           <div className="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1 border border-slate-200/80 dark:border-slate-700">
