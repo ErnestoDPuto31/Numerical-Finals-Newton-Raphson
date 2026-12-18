@@ -38,30 +38,9 @@ $$x_{n+1} = x_n - \frac{f(x_n)}{f'(x_n)}$$
 
 ---
 
-## 3. Project Architecture
-```text
-NumericalFinal/
-├── public/
-│   └── newtonraphsonlogo.png     # Custom application favicon & navbar logo
-├── src/
-│   ├── components/
-│   │   ├── Header.jsx            # Navigation header, formula badge & dark mode toggle
-│   │   ├── SolverForm.jsx        # Equation builder, math keypad & solver parameters
-│   │   ├── ConvergenceCard.jsx   # Symbolic derivatives & initial guess convergence test
-│   │   ├── IterationTable.jsx    # Summary table & step-by-step arithmetic breakdown
-│   │   ├── FunctionGraph.jsx     # Interactive SVG curve & root intersection plot
-│   │   └── Footer.jsx            # Project & author attribution
-│   ├── utils/
-│   │   └── newtonRaphson.js      # Core Newton-Raphson algorithm, validation & presets
-│   ├── App.jsx                   # State coordination & responsive layout
-│   └── index.css                 # Tailwind CSS & custom animations
-├── index.html                    # Entry HTML document
-└── package.json                  # Project dependencies & scripts
-```
-
 ---
 
-## 4. Verified Test Case Sheet (For Live Defense)
+## 3. Verified Test Case Sheet (For Live Defense)
 
 All expected values below are verified at **6 decimal places** using **Relative Error ($\varepsilon_a$)** as the terminating condition:
 
