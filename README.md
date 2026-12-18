@@ -84,11 +84,11 @@ Follow the numbered inputs on the left panel (or press **`Tab`** to move through
 
 ## 4. Verified Test Case Sheet (For Live Defense)
 
-All expected values below are verified at **6 decimal places** using **Relative Error ($\varepsilon_a$)** as the terminating condition:
+All expected values below are verified at **6 decimal places** using **Relative Error (εₐ)** as the terminating condition:
 
-| Test Case | Function $f(x)$ | Initial Guess ($x_0$) | Terminating $\varepsilon_a$ | Convergence Test $|g'(x_0)|$ | Expected Root ($x$) | Iterations |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| Test Case | Function f(x) | Initial Guess (x₀) | Terminating εₐ | Convergence Test \|g′(x₀)\| | Expected Root (x) | Iterations |
+| :--- | :--- | :---: | :---: | :--- | :---: | :---: |
 | **1. Textbook Cubic** | `x^3 - 2*x - 5` | `2` | `0.000001` | `0.120000 < 1` (Pass) | `2.094551` | 4 |
 | **2. Transcendental** | `cos(x) - x` | `0.5` | `0.000001` | `0.083524 < 1` (Pass) | `0.739085` | 4 |
 | **3. Exponential Decay** | `e^(-x) - x` | `0` | `0.000001` | `0.250000 < 1` (Pass) | `0.567143` | 5 |
-| **4. Division-by-Zero Edge Case** | `x^2 - 4` | `0` | `0.000001` | $f'(0) = 0$ (Halted) | *Safely throws division-by-zero alert* | 0 |
+| **4. Division-by-Zero Edge Case** | `x^2 - 4` | `0` | `0.000001` | `f′(0) = 0` (Halted) | *Safely throws division-by-zero alert* | 0 |
